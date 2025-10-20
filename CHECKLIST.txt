@@ -1,0 +1,48 @@
+═══════════════════════════════════════════════════════════════════
+                 WEBDRIVERAGENT SETUP CHECKLIST
+═══════════════════════════════════════════════════════════════════
+
+Xcode should now be open with WebDriverAgent.
+
+Follow this checklist:
+
+☐ Step 1: Select WebDriverAgentRunner Target
+  └─ Left sidebar → Under TARGETS → Click "WebDriverAgentRunner"
+
+☐ Step 2: Enable Automatic Signing
+  └─ Top tabs → Click "Signing & Capabilities"
+  └─ ✅ Check "Automatically manage signing"
+  └─ Team dropdown → Select your Apple ID
+      (If no team: Xcode → Settings → Accounts → Add Apple ID)
+
+☐ Step 3: Change Bundle Identifier
+  └─ Find "Bundle Identifier" field
+  └─ Change from: com.facebook.WebDriverAgentRunner
+  └─ Change to:   com.rb.WebDriverAgentRunner
+
+☐ Step 4: Configure WebDriverAgentLib
+  └─ Left sidebar → Under TARGETS → Click "WebDriverAgentLib"
+  └─ ✅ Check "Automatically manage signing"
+  └─ Team dropdown → Select your Apple ID
+  └─ Bundle Identifier → Change to: com.rb.WebDriverAgentLib
+
+☐ Step 5: Select Your Device
+  └─ Top of Xcode → Device selector → Choose "RB" (your iPhone)
+
+☐ Step 6: Build
+  └─ Press ⌘+B (or Product → Build)
+  └─ Wait for "Build Succeeded" message
+
+☐ Step 7: Trust on iPhone
+  └─ Settings → General → VPN & Device Management
+  └─ Tap your Apple ID → Tap "Trust"
+
+═══════════════════════════════════════════════════════════════════
+
+After completing ALL steps above, run:
+
+  cd appium_tests
+  source ../venv/bin/activate
+  pytest tests/test_home_page.py::TestHomePage::test_app_launches_successfully -v
+
+═══════════════════════════════════════════════════════════════════
