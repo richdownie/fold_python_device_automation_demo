@@ -8,30 +8,51 @@ import sys
 from datetime import datetime
 from appium import webdriver
 from appium.options.ios import XCUITestOptions
+from appium.options.android import UiAutomator2Options
 
 # Add the appium_tests directory to Python path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from config.ios_config import iOSConfig
+from config.android_config import AndroidConfig
+
+
+def pytest_addoption(parser):
+    """Add command-line options for platform selection"""
+    parser.addoption(
+        "--platform",
+        action="store",
+        default="ios",
+        help="Platform to test: ios or android"
+    )
 
 
 @pytest.fixture(scope="function")
-def driver():
+def driver(request):
     """
     Fixture to initialize and quit Appium driver for each test
     """
-    # Create XCUITest options
-    options = XCUITestOptions()
-    options.load_capabilities(iOSConfig.get_capabilities())
+    platform = request.config.getoption("--platform").lower()
+
+    if platform == "android":
+        # Create UiAutomator2 options for Android
+        options = UiAutomator2Options()
+        options.load_capabilities(AndroidConfig.get_capabilities())
+        config = AndroidConfig
+    else:
+        # Create XCUITest options for iOS
+        options = XCUITestOptions()
+        options.load_capabilities(iOSConfig.get_capabilities())
+        config = iOSConfig
 
     # Initialize driver
     appium_driver = webdriver.Remote(
-        iOSConfig.APPIUM_SERVER,
+        config.APPIUM_SERVER,
         options=options
     )
 
     # Set implicit wait
-    appium_driver.implicitly_wait(iOSConfig.IMPLICIT_WAIT)
+    appium_driver.implicitly_wait(config.IMPLICIT_WAIT)
 
     yield appium_driver
 
@@ -40,24 +61,33 @@ def driver():
 
 
 @pytest.fixture(scope="class")
-def class_driver():
+def class_driver(request):
     """
     Fixture to initialize and quit Appium driver once per test class.
     Use this when you want to reset the app between tests without
     creating a new driver session each time.
     """
-    # Create XCUITest options
-    options = XCUITestOptions()
-    options.load_capabilities(iOSConfig.get_capabilities())
+    platform = request.config.getoption("--platform").lower()
+
+    if platform == "android":
+        # Create UiAutomator2 options for Android
+        options = UiAutomator2Options()
+        options.load_capabilities(AndroidConfig.get_capabilities())
+        config = AndroidConfig
+    else:
+        # Create XCUITest options for iOS
+        options = XCUITestOptions()
+        options.load_capabilities(iOSConfig.get_capabilities())
+        config = iOSConfig
 
     # Initialize driver
     appium_driver = webdriver.Remote(
-        iOSConfig.APPIUM_SERVER,
+        config.APPIUM_SERVER,
         options=options
     )
 
     # Set implicit wait
-    appium_driver.implicitly_wait(iOSConfig.IMPLICIT_WAIT)
+    appium_driver.implicitly_wait(config.IMPLICIT_WAIT)
 
     yield appium_driver
 
@@ -66,24 +96,34 @@ def class_driver():
 
 
 @pytest.fixture(scope="function")
-def driver_no_reset():
+def driver_no_reset(request):
     """
     Fixture for driver that doesn't reset app state
     Useful for testing app continuity
     """
-    capabilities = iOSConfig.get_capabilities()
-    capabilities["noReset"] = True
-    capabilities["fullReset"] = False
+    platform = request.config.getoption("--platform").lower()
 
-    options = XCUITestOptions()
-    options.load_capabilities(capabilities)
+    if platform == "android":
+        config = AndroidConfig
+        capabilities = config.get_capabilities()
+        capabilities["noReset"] = True
+        capabilities["fullReset"] = False
+        options = UiAutomator2Options()
+        options.load_capabilities(capabilities)
+    else:
+        config = iOSConfig
+        capabilities = config.get_capabilities()
+        capabilities["noReset"] = True
+        capabilities["fullReset"] = False
+        options = XCUITestOptions()
+        options.load_capabilities(capabilities)
 
     appium_driver = webdriver.Remote(
-        iOSConfig.APPIUM_SERVER,
+        config.APPIUM_SERVER,
         options=options
     )
 
-    appium_driver.implicitly_wait(iOSConfig.IMPLICIT_WAIT)
+    appium_driver.implicitly_wait(config.IMPLICIT_WAIT)
 
     yield appium_driver
 
@@ -98,8 +138,11 @@ def take_screenshot_on_failure(request, driver):
     yield
 
     if request.node.rep_call.failed:
+        platform = request.config.getoption("--platform").lower()
+        config = AndroidConfig if platform == "android" else iOSConfig
+
         # Create screenshots directory if it doesn't exist
-        screenshot_dir = iOSConfig.SCREENSHOT_PATH
+        screenshot_dir = config.SCREENSHOT_PATH
         os.makedirs(screenshot_dir, exist_ok=True)
 
         # Generate screenshot filename

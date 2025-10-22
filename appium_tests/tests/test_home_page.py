@@ -19,13 +19,25 @@ class TestHomePage:
 
     def test_app_launches_successfully(self, driver):
         """Test that the Fold app launches successfully"""
-        # Verify we're on the home page by checking bundle ID (iOS uses bundleId capability)
-        bundle_id = driver.capabilities.get('bundleId') or driver.capabilities.get('CFBundleIdentifier')
-        assert bundle_id is not None, "App did not launch"
-        print(f"\n✅ App launched successfully!")
-        print(f"   Bundle ID: {bundle_id}")
-        print(f"   Device: {driver.capabilities.get('deviceName')}")
-        print(f"   iOS Version: {driver.capabilities.get('platformVersion')}")
+        # Check platform and verify appropriate capability
+        platform = driver.capabilities.get('platformName', '').lower()
+
+        if platform == 'android':
+            # For Android, check appPackage
+            app_id = driver.capabilities.get('appPackage')
+            assert app_id is not None, "App did not launch"
+            print(f"\n✅ App launched successfully!")
+            print(f"   Package: {app_id}")
+            print(f"   Device: {driver.capabilities.get('deviceName')}")
+            print(f"   Android Version: {driver.capabilities.get('platformVersion')}")
+        else:
+            # For iOS, check bundleId
+            bundle_id = driver.capabilities.get('bundleId') or driver.capabilities.get('CFBundleIdentifier')
+            assert bundle_id is not None, "App did not launch"
+            print(f"\n✅ App launched successfully!")
+            print(f"   Bundle ID: {bundle_id}")
+            print(f"   Device: {driver.capabilities.get('deviceName')}")
+            print(f"   iOS Version: {driver.capabilities.get('platformVersion')}")
 
     # def test_home_page_loads(self):
     #     """Test that home page loads with expected elements"""
