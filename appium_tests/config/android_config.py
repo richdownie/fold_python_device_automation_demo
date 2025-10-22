@@ -19,7 +19,7 @@ TODO: When you get the Fold app APK, follow these steps:
    $ adb shell dumpsys package com.foldapp | grep -A 1 "MAIN"
    Look for something like: com.foldapp/.MainActivity
 
-5. Update the appPackage and appActivity below (lines 32-33)
+5. Update the appPackage and appActivity in .env file
 
 6. Start Appium server with Android environment:
    $ export ANDROID_HOME=/opt/homebrew/share/android-commandlinetools
@@ -30,26 +30,33 @@ TODO: When you get the Fold app APK, follow these steps:
    $ pytest appium_tests/tests/test_home_page.py --platform android -v
 """
 
+import os
+from dotenv import load_dotenv
+
+# Load environment variables from .env file
+load_dotenv()
+
+
 class AndroidConfig:
     """Configuration for Android emulator and Fold app"""
 
     # Appium Server Configuration
-    APPIUM_SERVER = "http://localhost:4723"
+    APPIUM_SERVER = os.getenv("APPIUM_SERVER_URL", "http://localhost:4723")
 
     # Android Emulator Capabilities
     CAPABILITIES = {
         "platformName": "Android",
-        "platformVersion": "14.0",  # Android API 34
-        "deviceName": "Android Emulator",
+        "platformVersion": os.getenv("ANDROID_VERSION", "14.0"),  # Android API 34
+        "deviceName": os.getenv("ANDROID_DEVICE_NAME", "Android Emulator"),
         "automationName": "UiAutomator2",
 
         # App Configuration - Currently using Android Settings app for testing
         # TODO: Replace with your Fold app package and activity (see instructions above)
-        "appPackage": "com.android.settings",  # TODO: Change to "com.foldapp" or actual package
-        "appActivity": ".Settings",            # TODO: Change to ".MainActivity" or actual activity
+        "appPackage": os.getenv("ANDROID_APP_PACKAGE", "com.android.settings"),
+        "appActivity": os.getenv("ANDROID_APP_ACTIVITY", ".Settings"),
 
         # Alternative: Use APK path to install and launch automatically
-        # "app": "/path/to/fold.apk",  # Uncomment and update path when you have the APK
+        # "app": os.getenv("ANDROID_APK_PATH"),  # Set in .env when you have the APK
 
         # Additional Settings
         "noReset": True,  # Don't reset app state between sessions
@@ -61,15 +68,15 @@ class AndroidConfig:
         "adbExecTimeout": 60000,  # Timeout for adb commands
 
         # Optional: Specify emulator name if you have multiple
-        # "avd": "Pixel_4_API_30",  # Your AVD name from Android Studio
+        # "avd": os.getenv("ANDROID_AVD_NAME"),  # Your AVD name from Android Studio
 
         # Optional: Specify UDID if you have multiple devices
-        # "udid": "emulator-5554",
+        # "udid": os.getenv("ANDROID_DEVICE_UDID"),
     }
 
     # Test Settings
-    IMPLICIT_WAIT = 10
-    EXPLICIT_WAIT = 20
+    IMPLICIT_WAIT = int(os.getenv("IMPLICIT_WAIT", "10"))
+    EXPLICIT_WAIT = int(os.getenv("EXPLICIT_WAIT", "20"))
 
     # Screenshots
     SCREENSHOT_PATH = "appium_tests/screenshots"
